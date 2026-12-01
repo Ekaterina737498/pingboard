@@ -4,6 +4,7 @@ import { ApolloProvider } from "@apollo/client/react";
 import { MotionConfig } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Provider } from "react-redux";
+import { AppHeader } from "@/components/app-header";
 import { makeApolloClient } from "@/lib/apollo-client";
 import { sessionEnded, sessionStarted } from "@/lib/auth-slice";
 import { refreshAccessToken } from "@/lib/refresh";
@@ -27,7 +28,10 @@ export function Providers({ children }: { children: ReactNode }) {
     <Provider store={store}>
       <ApolloProvider client={client}>
         {/* Учитываем системную настройку «уменьшить движение». */}
-        <MotionConfig reducedMotion="user">{children}</MotionConfig>
+        <MotionConfig reducedMotion="user">
+          <AppHeader />
+          {children}
+        </MotionConfig>
       </ApolloProvider>
     </Provider>
   );

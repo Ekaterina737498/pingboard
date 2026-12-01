@@ -1,7 +1,9 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import { FormError } from "./form-error";
+import { press } from "./motion-presets";
 
 const ERRORS: Record<string, string> = {
   google_unavailable: "Вход через Google на этом сервере не настроен",
@@ -15,14 +17,11 @@ export function GoogleSignIn() {
   const message = reason ? ERRORS[reason] : undefined;
 
   return (
-    <div className="mt-4 flex flex-col gap-3">
+    <div className="flex flex-col gap-3">
       {/* Обычная ссылка: нужен полный переход браузера, а не роутинг Next.js. */}
-      <a
-        href="/auth/google"
-        className="rounded-lg border border-zinc-300 px-4 py-2 text-center font-medium dark:border-zinc-700"
-      >
+      <motion.a {...press} href="/auth/google" className="btn btn-ghost w-full">
         Войти через Google
-      </a>
+      </motion.a>
       {message && <FormError role="alert">{message}</FormError>}
     </div>
   );

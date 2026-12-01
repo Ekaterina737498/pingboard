@@ -1,18 +1,27 @@
+"use client";
+
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import type { Site } from "@/lib/operations";
+import { press } from "./motion-presets";
+import { StatusDot, type Tone } from "./status-dot";
 
 type Props = {
   site: Site;
   onRemove: () => void;
 };
 
-function getStatus({ lastCheck }: Site) {
+function getStatus({ lastCheck }: Site): {
+  label: string;
+  tone: Tone;
+  color: string;
+} {
   if (!lastCheck) {
-    return { label: "Ожидает проверки", dot: "bg-zinc-400" };
+    return { label: "Ожидает проверки", tone: "wait", color: "text-muted" };
   }
   return lastCheck.ok
-    ? { label: "Работает", dot: "bg-green-500" }
-    : { label: "Недоступен", dot: "bg-red-500" };
+    ? { label: "Работает", tone: "up", color: "text-accent" }
+    : { label: "Недоступен", tone: "down", color: "text-bad" };
 }
 
 function getDetails({ lastCheck }: Site) {
@@ -30,30 +39,51 @@ function getDetails({ lastCheck }: Site) {
 export function SiteCard({ site, onRemove }: Props) {
   const status = getStatus(site);
   const details = getDetails(site);
+  const reduceMotion = useReducedMotion();
 
   return (
-    <div className="flex items-start justify-between gap-4 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
-      <div className="min-w-0">
-        <h3 className="truncate font-semibold">
-          <Link href={`/sites/${site.id}`} className="hover:underline">
-            {site.name}
+    <motion.div
+      whileHover={{ y: -3 }}
+      className="surface surface-hover relative flex flex-wrap items-center gap-4 overflow-hidden px-5 py-4"
+    >
+      {/* Блик «сканирует» карточку, пока нет первого результата. */}
+      {!site.lastCheck && !reduceMotion && (
+        <motion.span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-linear-to-r from-transparent via-glow to-transparent"
+          initial={{ x: "-100%" }}
+          animate={{ x: "100%" }}
+          transition={{ duration: 1.3, repeat: Infinity, ease: "linear" }}
+        />
+      )}
+      <StatusDot tone={status.tone} />
+      <div className="min-w-0 flex-1 basis-52">
+        <h2 className="truncate text-lg font-extrabold">
+          <Link href={`/sites/${site.id}`} className="hover:text-accent">
+            {site.name} <span aria-hidden="true">→</span>
           </Link>
-        </h3>
-        <p className="truncate text-sm opacity-60">{site.url}</p>
-        <p className="mt-2 flex items-center gap-2 text-sm">
-          <span aria-hidden className={`size-2 rounded-full ${status.dot}`} />
-          {status.label}
-        </p>
-        {details && <p className="mt-1 text-xs opacity-60">{details}</p>}
+        </h2>
+        <p className="truncate font-mono text-xs text-muted">{site.url}</p>
+        {/* Новый key плавно показывает изменившийся статус. */}
+        <motion.p
+          key={status.label}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-2 text-sm"
+        >
+          <strong className={status.color}>{status.label}</strong>
+          {details && <span className="text-muted"> · {details}</span>}
+        </motion.p>
       </div>
-      <button
+      <motion.button
+        {...press}
         type="button"
         onClick={onRemove}
         aria-label={`Удалить ${site.name}`}
-        className="cursor-pointer text-sm text-red-600"
+        className="btn btn-danger"
       >
         Удалить
-      </button>
-    </div>
+      </motion.button>
+    </motion.div>
   );
 }

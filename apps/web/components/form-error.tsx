@@ -6,7 +6,7 @@ type Props = { id?: string; role?: "alert"; children: ReactNode };
 
 export function FormError({ id, role, children }: Props) {
   return (
-    <motion.p {...fadeUp} id={id} role={role} className="text-sm text-red-600">
+    <motion.p {...fadeUp} id={id} role={role} className="text-sm text-bad">
       {children}
     </motion.p>
   );

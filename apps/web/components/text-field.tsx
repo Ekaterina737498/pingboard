@@ -9,7 +9,7 @@ export function TextField({ label, error, ...inputProps }: Props) {
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="text-sm text-muted">
         {label}
       </label>
       <input
@@ -17,7 +17,7 @@ export function TextField({ label, error, ...inputProps }: Props) {
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
-        className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 aria-invalid:border-red-500 dark:border-zinc-700"
+        className="field"
       />
       {error && <FormError id={errorId}>{error}</FormError>}
     </div>

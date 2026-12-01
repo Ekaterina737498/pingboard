@@ -8,7 +8,9 @@ import { getErrorMessage } from "@/lib/error-message";
 import { SITE_PAGE } from "@/lib/operations";
 import { ChecksTable } from "./checks-table";
 import { FormError } from "./form-error";
-import { fadeUp } from "./motion-presets";
+import { fadeUp, riseItem, staggerList } from "./motion-presets";
+import { StatusDot } from "./status-dot";
+import { UptimeRing } from "./uptime-ring";
 
 export function SiteDetails() {
   const { id } = useParams<{ id: string }>();
@@ -17,45 +19,60 @@ export function SiteDetails() {
     pollInterval: 30_000,
   });
 
+  const lastCheck = data?.siteChecks[0];
+  const tone = !lastCheck ? "wait" : lastCheck.ok ? "up" : "down";
+
   return (
-    <motion.main {...fadeUp} className="mx-auto w-full max-w-3xl p-4">
-      <Link href="/" className="text-sm underline">
+    <motion.main
+      {...fadeUp}
+      className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 pb-12"
+    >
+      <Link href="/" className="btn btn-ghost self-start">
         ← Все сайты
       </Link>
 
-      {loading && !data && <p className="mt-6">Загрузка…</p>}
-      {error && (
-        <div className="mt-6">
-          <FormError role="alert">{getErrorMessage(error)}</FormError>
-        </div>
-      )}
+      {loading && !data && <p className="text-muted">Загрузка…</p>}
+      {error && <FormError role="alert">{getErrorMessage(error)}</FormError>}
 
       {data && (
-        <>
-          <h1 className="mt-6 text-2xl font-semibold break-words">
-            {data.site.name}
-          </h1>
-          <a
-            href={data.site.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm break-all underline opacity-60"
+        <motion.div
+          // Другой сайт — другой key: анимации начинаются заново.
+          key={data.site.id}
+          variants={staggerList}
+          initial="hidden"
+          animate="visible"
+          className="flex flex-col gap-5"
+        >
+          <motion.div
+            variants={riseItem}
+            className="surface flex flex-wrap items-center gap-7 p-6"
           >
-            {data.site.url}
-          </a>
+            <UptimeRing value={data.siteUptime} />
+            <div className="min-w-0 flex-1 basis-60">
+              <div className="flex items-center gap-4">
+                <StatusDot tone={tone} />
+                <h1 className="min-w-0 text-3xl font-extrabold wrap-break-word">
+                  {data.site.name}
+                </h1>
+              </div>
+              <a
+                href={data.site.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-block font-mono text-sm break-all text-muted underline"
+              >
+                {data.site.url}
+              </a>
+            </div>
+          </motion.div>
 
-          <div className="mt-6 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
-            <p className="text-sm opacity-60">Аптайм за 24 часа</p>
-            <p className="mt-1 text-3xl font-semibold">
-              {data.siteUptime === null ? "Нет данных" : `${data.siteUptime}%`}
-            </p>
-          </div>
-
-          <h2 className="mt-8 mb-3 text-xl font-semibold">
+          <motion.h2 variants={riseItem} className="text-xl font-extrabold">
             Последние проверки
-          </h2>
-          <ChecksTable checks={data.siteChecks} />
-        </>
+          </motion.h2>
+          <motion.div variants={riseItem}>
+            <ChecksTable checks={data.siteChecks} />
+          </motion.div>
+        </motion.div>
       )}
     </motion.main>
   );
