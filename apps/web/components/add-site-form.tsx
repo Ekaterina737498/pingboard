@@ -1,18 +1,22 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { motion } from "motion/react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { getErrorMessage } from "@/lib/error-message";
 import { addSiteSchema, type AddSiteValues } from "@/lib/site-schema";
 import { FormError } from "./form-error";
+import { press } from "./motion-presets";
 import { TextField } from "./text-field";
+import { useShake } from "./use-shake";
 
 type Props = { onAdd: (values: AddSiteValues) => Promise<void> };
 
 // Форма не знает про Apollo: сохранение приходит снаружи, поэтому её легко тестировать.
 export function AddSiteForm({ onAdd }: Props) {
   const [serverError, setServerError] = useState<string | null>(null);
+  const [shakeRef, shake] = useShake<HTMLFormElement>();
   const {
     register,
     handleSubmit,
@@ -23,18 +27,24 @@ export function AddSiteForm({ onAdd }: Props) {
     defaultValues: { name: "", url: "" },
   });
 
-  const onSubmit = handleSubmit(async (values) => {
+  const submit = async (values: AddSiteValues) => {
     setServerError(null);
     try {
       await onAdd(values);
       reset();
     } catch (error) {
       setServerError(getErrorMessage(error));
+      shake();
     }
-  });
+  };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
+    <form
+      ref={shakeRef}
+      onSubmit={(event) => void handleSubmit(submit, shake)(event)}
+      noValidate
+      className="surface flex flex-col gap-3 p-5"
+    >
       <div className="grid items-start gap-3 sm:grid-cols-[1fr_2fr]">
         <TextField
           label="Название"
@@ -52,13 +62,14 @@ export function AddSiteForm({ onAdd }: Props) {
 
       {serverError && <FormError role="alert">{serverError}</FormError>}
 
-      <button
+      <motion.button
+        {...press}
         type="submit"
         disabled={isSubmitting}
-        className="cursor-pointer self-start rounded-lg bg-foreground px-4 py-2 font-medium text-background disabled:cursor-default disabled:opacity-50"
+        className="btn btn-primary self-start"
       >
         {isSubmitting ? "Добавляем…" : "Добавить сайт"}
-      </button>
+      </motion.button>
     </form>
   );
 }

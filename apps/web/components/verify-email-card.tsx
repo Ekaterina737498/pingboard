@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { getErrorMessage } from "@/lib/error-message";
 import { FormError } from "./form-error";
-import { fadeUp } from "./motion-presets";
+import { fadeUp, press } from "./motion-presets";
 
 export function VerifyEmailCard({
   onConfirm,
@@ -38,34 +38,70 @@ export function VerifyEmailCard({
   return (
     <motion.main
       {...fadeUp}
-      className="m-auto flex w-full max-w-sm flex-col gap-4 p-4 text-center"
+      className="m-auto w-full max-w-sm px-4 pb-12 text-center"
     >
-      <h1 className="text-2xl font-semibold">Подтверждение email</h1>
+      <div className="surface flex flex-col items-center gap-4 p-6">
+        <h1 className="text-2xl font-extrabold">Подтверждение email</h1>
 
-      {status === "done" ? (
-        <p role="status" className="text-green-600">
-          Email подтверждён
-        </p>
-      ) : (
-        <>
-          <p className="text-sm opacity-70">
-            Нажмите кнопку, только если вы сами регистрировались в PingBoard.
-          </p>
-          <button
-            type="button"
-            onClick={confirm}
-            disabled={status === "sending"}
-            className="cursor-pointer rounded-lg bg-foreground px-4 py-2 font-medium text-background disabled:opacity-50"
-          >
-            {status === "sending" ? "Подождите…" : "Подтвердить email"}
-          </button>
-        </>
-      )}
+        {status === "done" ? (
+          <div role="status" className="flex flex-col items-center gap-3">
+            <SuccessMark />
+            <p className="font-bold text-accent">Email подтверждён</p>
+          </div>
+        ) : (
+          <>
+            <p className="text-sm text-muted">
+              Нажмите кнопку, только если вы сами регистрировались в PingBoard.
+            </p>
+            <motion.button
+              {...press}
+              type="button"
+              onClick={confirm}
+              disabled={status === "sending"}
+              className="btn btn-primary w-full"
+            >
+              {status === "sending" ? "Подождите…" : "Подтвердить email"}
+            </motion.button>
+          </>
+        )}
 
-      {error && <FormError role="alert">{error}</FormError>}
-      <Link href="/" className="text-sm underline">
-        Перейти в PingBoard
-      </Link>
+        {error && <FormError role="alert">{error}</FormError>}
+        <Link href="/" className="text-sm underline">
+          Перейти в PingBoard
+        </Link>
+      </div>
     </motion.main>
+  );
+}
+
+// Сначала рисуется круг, затем галочка.
+function SuccessMark() {
+  return (
+    <svg
+      width="72"
+      height="72"
+      viewBox="0 0 72 72"
+      fill="none"
+      strokeWidth="5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="stroke-accent"
+    >
+      <motion.circle
+        cx="36"
+        cy="36"
+        r="31"
+        initial={{ pathLength: 0 }}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 0.6 }}
+      />
+      <motion.path
+        d="M22 37l10 10 19-21"
+        initial={{ pathLength: 0, opacity: 0 }}
+        animate={{ pathLength: 1, opacity: 1 }}
+        transition={{ delay: 0.45, duration: 0.4 }}
+      />
+    </svg>
   );
 }

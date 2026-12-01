@@ -7,8 +7,9 @@ import { ADD_SITE, REMOVE_SITE, SITES, type Site } from "@/lib/operations";
 import { AddSiteForm } from "./add-site-form";
 import { ConfirmDialog } from "./confirm-dialog";
 import { FormError } from "./form-error";
-import { fadeUp } from "./motion-presets";
+import { fadeUp, spring } from "./motion-presets";
 import { SiteCard } from "./site-card";
+import { SiteStats, SitesSkeleton } from "./site-stats";
 
 // API проверяет сайты раз в минуту, поэтому чаще спрашивать нет смысла.
 const POLL_INTERVAL_MS = 30_000;
@@ -38,8 +39,10 @@ export function SitesSection() {
   };
 
   return (
-    <section className="mt-8 flex flex-col gap-6">
-      <h2 className="text-xl font-semibold">Мои сайты</h2>
+    <section className="flex flex-col gap-5">
+      <h1 className="text-2xl font-extrabold">Мои сайты</h1>
+
+      {data && <SiteStats sites={data.sites} />}
 
       <AddSiteForm
         onAdd={async (input) => {
@@ -47,22 +50,36 @@ export function SitesSection() {
         }}
       />
 
-      {loading && !data && <p>Загрузка…</p>}
+      {loading && !data && <SitesSkeleton />}
       {error && <FormError role="alert">Не удалось обновить список</FormError>}
       {data?.sites.length === 0 && (
-        <motion.p {...fadeUp} className="opacity-60">
+        <motion.p {...fadeUp} className="py-8 text-center text-muted">
           Пока нет ни одного сайта. Добавьте первый.
         </motion.p>
       )}
 
-      <ul className="flex flex-col gap-3">
-        <AnimatePresence>
-          {data?.sites.map((site) => (
+      <ul className="relative flex flex-col gap-3">
+        {/* popLayout сразу освобождает место удаляемой карточки. */}
+        <AnimatePresence mode="popLayout">
+          {data?.sites.map((site, index) => (
             <motion.li
               key={site.id}
               layout
-              {...fadeUp}
-              exit={{ opacity: 0, x: -24 }}
+              initial={{ opacity: 0, y: 26, scale: 0.97 }}
+              animate={{
+                opacity: 1,
+                x: 0,
+                y: 0,
+                scale: 1,
+                transition: { ...spring, delay: Math.min(index, 6) * 0.08 },
+              }}
+              exit={{
+                opacity: 0,
+                x: 90,
+                scale: 0.9,
+                transition: { duration: 0.3, ease: "easeIn" },
+              }}
+              transition={spring}
             >
               <SiteCard site={site} onRemove={() => openDialog(site)} />
             </motion.li>

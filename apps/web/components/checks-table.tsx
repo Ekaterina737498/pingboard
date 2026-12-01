@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import type { Check } from "@/lib/operations";
 
 const COLUMNS = ["Время", "Результат", "Код", "Ответ", "Ошибка"];
@@ -5,7 +6,7 @@ const COLUMNS = ["Время", "Результат", "Код", "Ответ", "О
 export function ChecksTable({ checks }: { checks: Check[] }) {
   if (checks.length === 0) {
     return (
-      <p className="opacity-60">
+      <p className="text-muted">
         Проверок пока нет. Первая появится примерно через минуту.
       </p>
     );
@@ -13,9 +14,9 @@ export function ChecksTable({ checks }: { checks: Check[] }) {
 
   return (
     // На узком экране прокручивается только таблица, а не вся страница.
-    <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+    <div className="surface overflow-x-auto">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-zinc-200 dark:border-zinc-800">
+        <thead className="border-b border-line text-muted">
           <tr>
             {COLUMNS.map((column) => (
               <th key={column} scope="col" className="px-3 py-2 font-medium">
@@ -25,16 +26,20 @@ export function ChecksTable({ checks }: { checks: Check[] }) {
           </tr>
         </thead>
         <tbody>
-          {checks.map((check) => (
-            <tr
+          {checks.map((check, index) => (
+            <motion.tr
               key={check.id}
-              className="border-b border-zinc-100 last:border-0 dark:border-zinc-900"
+              initial={{ opacity: 0, x: -16 }}
+              animate={{ opacity: 1, x: 0 }}
+              // Дальше десятой строки задержка не растёт.
+              transition={{ delay: Math.min(index, 10) * 0.05 }}
+              className="border-b border-line font-mono last:border-0"
             >
               <td className="px-3 py-2 whitespace-nowrap">
                 {new Date(check.checkedAt).toLocaleString("ru-RU")}
               </td>
               <td
-                className={`px-3 py-2 ${check.ok ? "text-green-600" : "text-red-600"}`}
+                className={`px-3 py-2 ${check.ok ? "text-accent" : "text-bad"}`}
               >
                 {check.ok ? "Успешно" : "Сбой"}
               </td>
@@ -45,7 +50,7 @@ export function ChecksTable({ checks }: { checks: Check[] }) {
                   : `${check.responseTimeMs} мс`}
               </td>
               <td className="px-3 py-2">{check.error ?? "—"}</td>
-            </tr>
+            </motion.tr>
           ))}
         </tbody>
       </table>

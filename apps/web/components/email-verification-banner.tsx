@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { getErrorMessage } from "@/lib/error-message";
 import { FormError } from "./form-error";
-import { fadeUp } from "./motion-presets";
+import { fadeUp, press } from "./motion-presets";
 
 export function EmailVerificationBanner({
   onResend,
@@ -29,23 +29,24 @@ export function EmailVerificationBanner({
   return (
     <motion.section
       {...fadeUp}
-      className="mt-6 flex flex-col items-start gap-3 rounded-xl border border-amber-400 p-4"
+      className="surface flex flex-col items-start gap-3 border-warn p-5"
     >
       <p className="text-sm">
-        <strong>Подтвердите email.</strong> Пока он не подтверждён, письма о
-        падении сайтов не отправляются. Проверьте почту и папку «Спам». Если вы
-        уже подтвердили адрес, обновите страницу.
+        <strong className="text-warn">Подтвердите email.</strong> Пока он не
+        подтверждён, письма о падении сайтов не отправляются. Проверьте почту и
+        папку «Спам». Если вы уже подтвердили адрес, обновите страницу.
       </p>
-      <button
+      <motion.button
+        {...press}
         type="button"
         onClick={resend}
         disabled={status !== "idle"}
-        className="cursor-pointer rounded-lg border border-zinc-300 px-4 py-2 text-sm disabled:cursor-default disabled:opacity-50 dark:border-zinc-700"
+        className="btn btn-ghost"
       >
         {status === "sending" ? "Отправляем…" : "Отправить письмо ещё раз"}
-      </button>
+      </motion.button>
       {status === "sent" && (
-        <p role="status" className="text-sm text-green-600">
+        <p role="status" className="text-sm text-accent">
           Письмо поставлено в очередь на отправку
         </p>
       )}

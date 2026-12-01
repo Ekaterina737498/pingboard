@@ -1,11 +1,14 @@
 "use client";
 
 import { useApolloClient, useMutation, useQuery } from "@apollo/client/react";
+import { motion } from "motion/react";
 import { sessionEnded } from "@/lib/auth-slice";
 import { LOGOUT, ME, RESEND_VERIFICATION } from "@/lib/operations";
 import { withAuthLock } from "@/lib/refresh";
 import { useAppDispatch } from "@/lib/store";
 import { EmailVerificationBanner } from "./email-verification-banner";
+import { FormError } from "./form-error";
+import { fadeUp, press } from "./motion-presets";
 import { SitesSection } from "./sites-section";
 
 export function Dashboard() {
@@ -26,34 +29,37 @@ export function Dashboard() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-3xl p-4">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">PingBoard</h1>
-        <button
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 pb-12">
+      <motion.div
+        {...fadeUp}
+        className="flex flex-wrap items-center justify-between gap-3"
+      >
+        <p className="min-w-0 text-sm break-all text-muted">
+          {loading && "Загрузка…"}
+          {data && (
+            <>
+              Вы вошли как{" "}
+              <strong className="text-foreground">{data.me.email}</strong> (
+              {data.me.role})
+            </>
+          )}
+        </p>
+        <motion.button
+          {...press}
           type="button"
           onClick={onLogout}
           disabled={logoutState.loading}
-          className="cursor-pointer rounded-lg border border-zinc-300 px-4 py-2 text-sm disabled:opacity-50 dark:border-zinc-700"
+          className="btn btn-ghost"
         >
           Выйти
-        </button>
-      </header>
+        </motion.button>
+      </motion.div>
 
       {logoutState.error && (
-        <p role="alert" className="mt-4 text-sm text-red-600">
-          Не удалось выйти. Попробуйте ещё раз
-        </p>
+        <FormError role="alert">Не удалось выйти. Попробуйте ещё раз</FormError>
       )}
-      {loading && <p className="mt-6">Загрузка…</p>}
       {error && (
-        <p role="alert" className="mt-6 text-red-600">
-          Не удалось загрузить профиль
-        </p>
-      )}
-      {data && (
-        <p className="mt-6">
-          Вы вошли как <strong>{data.me.email}</strong> ({data.me.role})
-        </p>
+        <FormError role="alert">Не удалось загрузить профиль</FormError>
       )}
 
       {data && !data.me.emailVerifiedAt && (
